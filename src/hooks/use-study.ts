@@ -1536,6 +1536,22 @@ export function useStudy() {
     resumeQueue,
     stopChat,
     resumeChat,
+    saveVisual(messageId: string, slot: string, value: Record<string, number>) {
+      const session = chatSession?.id;
+      update((current) => ({
+        ...current,
+        sessions: current.sessions?.map((x) =>
+          x.id !== session ? x : {
+            ...x,
+            messages: x.messages.map((m) =>
+              m.id === messageId
+                ? { ...m, visuals: { ...m.visuals, [slot]: value } }
+                : m,
+            ),
+          },
+        ),
+      }));
+    },
     removeQueued,
     sendQueuedNow,
     editQueued,

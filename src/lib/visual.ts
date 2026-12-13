@@ -85,28 +85,31 @@ export function visualExtension(streaming: boolean): MarkdownExtension {
     name: "visual",
     parseBlock(ctx) {
       const start = ctx.index;
-      if (ctx.lines[start]?.trim() !== ":::visual") return;
+      const marker = ctx.lines[start]?.trim();
+      const widget = marker === ":::widget";
+      if (!widget && marker !== ":::visual") return;
       let end = start + 1;
       // A missing terminator must not swallow the next paragraph or card.
       while (
         end < ctx.lines.length &&
         ctx.lines[end].trim() &&
-        ![":::", ":::visual"].includes(ctx.lines[end].trim())
+        ![":::", ":::visual", ":::widget"].includes(ctx.lines[end].trim())
       )
         end++;
       const closed = ctx.lines[end]?.trim() === ":::";
-      const raw = closed ? ctx.lines.slice(start + 1, end).join("\n") : "";
+      const pending = !closed && streaming && end >= ctx.lines.length - 1;
+      const raw =
+        closed || widget ? ctx.lines.slice(start + 1, end).join("\n") : "";
       ctx.consume(end - start + Number(closed));
       return {
         type: "component",
         name: "visual",
         attributes: {},
-        tagName: "tm-visual",
+        tagName: widget ? "tm-live-card" : "tm-visual",
         properties: {
-          "data-spec":
-            !closed && streaming && end >= ctx.lines.length - 1
-              ? "pending"
-              : raw,
+          "data-slot": (widget ? "w" : "v") + start,
+          "data-live": pending ? "yes" : "no",
+          "data-spec": !widget && pending ? "pending" : raw,
         },
         children: [],
       };

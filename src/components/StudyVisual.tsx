@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCardState } from "./visual-state";
 import {
   parseVisual,
   project,
@@ -88,7 +88,7 @@ function Matrix({
   );
 }
 
-function Content({ spec }: { spec: Visual }) {
+function Content({ spec, slot }: { spec: Visual; slot: string }) {
   const { labels } = spec;
   const initial =
     spec.kind === "attention"
@@ -96,8 +96,16 @@ function Content({ spec }: { spec: Visual }) {
       : spec.kind === "logits"
         ? spec.vector
         : [];
-  const [inputs, setInputs] = useState(initial);
-  const [index, setIndex] = useState(0);
+  const [state, save] = useCardState(slot);
+  const inputs = initial.map((x, i) =>
+    Number.isFinite(state[i]) ? state[i] : x,
+  );
+  const index =
+    Number.isInteger(state.index) &&
+    state.index >= 0 &&
+    state.index < labels.length
+      ? state.index
+      : 0;
   switch (spec.kind) {
     case "flow":
       return (
@@ -128,7 +136,7 @@ function Content({ spec }: { spec: Visual }) {
                 type="button"
                 className={button}
                 aria-pressed={index === i}
-                onClick={() => setIndex(i)}
+                onClick={() => save({ index: i })}
               >
                 {label}
               </button>
@@ -157,11 +165,7 @@ function Content({ spec }: { spec: Visual }) {
                 ? "스케일링한 내적 점수"
                 : "출력 벡터 h"}
             </strong>
-            <button
-              type="button"
-              className={button}
-              onClick={() => setInputs(initial)}
-            >
+            <button type="button" className={button} onClick={() => save({})}>
               초기화
             </button>
           </div>
@@ -180,11 +184,7 @@ function Content({ spec }: { spec: Visual }) {
                 value={x}
                 onChange={(e) => {
                   const next = Number(e.target.value);
-                  setInputs(
-                    inputs.map((v, j) =>
-                      j === i ? Number(next.toFixed(2)) : v,
-                    ),
-                  );
+                  save({ ...state, [i]: Number(next.toFixed(2)) });
                 }}
               />
               <span className="text-right">{fmt(x)}</span>
@@ -216,8 +216,10 @@ function Content({ spec }: { spec: Visual }) {
 
 export default function StudyVisual({
   "data-spec": raw,
+  "data-slot": slot,
 }: {
   "data-spec": string;
+  "data-slot": string;
 }) {
   if (raw === "pending") return <div role="status">시각화 준비 중…</div>;
   const spec = parseVisual(raw);
@@ -234,7 +236,7 @@ export default function StudyVisual({
       className="min-w-0 space-y-3 rounded-xl border bg-card p-3 text-xs leading-5 break-words text-card-foreground tabular-nums"
     >
       <figcaption className="text-sm font-semibold">{spec.title}</figcaption>
-      <Content key={raw} spec={spec} />
+      <Content key={raw} spec={spec} slot={slot} />
       {spec.caption && (
         <div className="text-muted-foreground">{spec.caption}</div>
       )}

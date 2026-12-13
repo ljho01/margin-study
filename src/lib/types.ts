@@ -26,6 +26,8 @@ export type PageAnalysis = {
   createdAt: string;
 };
 export type ChatMessage = {
+  /** Card inputs only. Stored with this message, never added to the AI prompt. */
+  visuals?: Record<string, Record<string, number>>;
   id: string;
   role: "user" | "assistant";
   text: string;

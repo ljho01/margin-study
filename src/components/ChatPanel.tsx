@@ -280,6 +280,10 @@ export default function ChatPanel({
             <ChatMarkdown
               streaming={live}
               visuals={message.role === "assistant"}
+              store={{
+                values: message.visuals,
+                save: (slot, value) => s.saveVisual(message.id, slot, value),
+              }}
             >
               {shown}
             </ChatMarkdown>

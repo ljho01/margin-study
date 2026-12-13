@@ -1,3 +1,5 @@
+import LiveCard from "./LiveCard";
+import { VisualContext, type VisualStore } from "./visual-state";
 import StudyVisual from "./StudyVisual";
 import { visualExtension } from "@/lib/visual";
 import katex from "katex";
@@ -85,6 +87,7 @@ const math: MarkdownExtension = {
 
 const components = {
   "tm-visual": StudyVisual,
+  "tm-live-card": LiveCard,
   "tm-math": (props: { "data-tex": string }) => (
     <span dangerouslySetInnerHTML={{ __html: tex(props["data-tex"], false) }} />
   ),
@@ -151,20 +154,24 @@ export default function ChatMarkdown({
   children,
   streaming = false,
   visuals = false,
+  store,
 }: {
   children: string;
   streaming?: boolean;
   visuals?: boolean;
+  store?: VisualStore;
 }) {
   return (
     // Korean wraps between words; only a token longer than the line breaks.
     <div className="min-w-0 space-y-3 break-words break-keep text-sm leading-7">
-      <Markdown
-        components={components}
-        extensions={!visuals ? PLAIN : streaming ? STREAMING : STATIC}
-      >
-        {normalizeMath(children)}
-      </Markdown>
+      <VisualContext.Provider value={store}>
+        <Markdown
+          components={components}
+          extensions={!visuals ? PLAIN : streaming ? STREAMING : STATIC}
+        >
+          {normalizeMath(children)}
+        </Markdown>
+      </VisualContext.Provider>
     </div>
   );
 }
