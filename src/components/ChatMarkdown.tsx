@@ -1,3 +1,5 @@
+import StudyVisual from "./StudyVisual";
+import { visualExtension } from "@/lib/visual";
 import katex from "katex";
 import type { MarkdownExtension } from "@tanstack/markdown";
 import { Markdown, type MarkdownComponents } from "@tanstack/markdown/react";
@@ -82,6 +84,7 @@ const math: MarkdownExtension = {
 };
 
 const components = {
+  "tm-visual": StudyVisual,
   "tm-math": (props: { "data-tex": string }) => (
     <span dangerouslySetInnerHTML={{ __html: tex(props["data-tex"], false) }} />
   ),
@@ -140,22 +143,25 @@ const components = {
   img: () => null,
 } satisfies MarkdownComponents;
 
-const STATIC = [math];
-const STREAMING = [math, streamingMarkdownExtension()];
+const STATIC = [math, visualExtension(false)];
+const PLAIN = [math];
+const STREAMING = [math, visualExtension(true), streamingMarkdownExtension()];
 
 export default function ChatMarkdown({
   children,
   streaming = false,
+  visuals = false,
 }: {
   children: string;
   streaming?: boolean;
+  visuals?: boolean;
 }) {
   return (
     // Korean wraps between words; only a token longer than the line breaks.
     <div className="min-w-0 space-y-3 break-words break-keep text-sm leading-7">
       <Markdown
         components={components}
-        extensions={streaming ? STREAMING : STATIC}
+        extensions={!visuals ? PLAIN : streaming ? STREAMING : STATIC}
       >
         {normalizeMath(children)}
       </Markdown>

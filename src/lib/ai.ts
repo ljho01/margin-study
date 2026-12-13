@@ -209,5 +209,11 @@ export function chatPrompt(
 아래는 이 대화의 이전 메시지입니다. 괄호 안은 질문할 때 보던 페이지입니다:
 ${earlier}
 현재 질문: ${question}
-한국어로 명확하게 설명하고 수식은 Markdown LaTeX를 사용하세요.`;
+한국어로 명확하게 설명하고 수식은 Markdown LaTeX를 사용하세요.
+비교·과정·행렬·벡터 연산은 이해에 도움이 되면 설명 중간에 아래 형식으로 시각화하세요. 각 블록 앞뒤에 빈 줄을 두고 코드 펜스는 쓰지 마세요. 본문에도 결론을 적고, 가상 수치는 caption에 예시라고 밝히세요.
+:::visual
+{"kind":"attention","title":"점수에 따른 가중합","labels":["A","B"],"scores":[1,0],"rows":[[1,0],[0,1]],"caption":"예시 값입니다. 점수를 바꿔 보세요."}
+:::
+각 블록은 JSON 객체 하나. title과 labels(1~12개)는 필수, caption은 선택. 각 문자열은 120자 이하. kind별 추가 필드:
+flow는 labels 순서대로 단계 표시. bars는 음이 아닌 values 배열. matrix는 숫자 행렬 rows, lookup은 선택 가능한 임베딩 rows. attention은 스케일링된 scores와 선택적인 Value 행렬 rows. logits는 가중치 rows와 입력 vector로 내적 후 Softmax. rows는 labels마다 한 행, 열 수 동일(1~12). values와 scores는 labels 길이, vector는 열 수와 일치. scores와 vector는 -10~10. 계산은 앱에서 수행합니다.`;
 }

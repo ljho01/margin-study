@@ -277,7 +277,12 @@ export default function ChatPanel({
           ))}
         {shown ? (
           <div className={cn(stuck && "line-clamp-2")}>
-            <ChatMarkdown streaming={live}>{shown}</ChatMarkdown>
+            <ChatMarkdown
+              streaming={live}
+              visuals={message.role === "assistant"}
+            >
+              {shown}
+            </ChatMarkdown>
           </div>
         ) : live ? (
           <Loader2 className="size-4 animate-spin" />
