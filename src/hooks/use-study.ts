@@ -1536,7 +1536,7 @@ export function useStudy() {
     resumeQueue,
     stopChat,
     resumeChat,
-    saveVisual(messageId: string, slot: string, value: Record<string, number>) {
+    saveVisual(messageId: string, slot: string, value: import("@/lib/dil/expressions").Inputs) {
       const session = chatSession?.id;
       update((current) => ({
         ...current,

@@ -1,10 +1,19 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import ChatMarkdown from "@/components/ChatMarkdown";
-import { widgetPrompt, chatPrompt } from "./ai";
 import type { ChatMessage } from "./types";
 
-const sample = widgetPrompt.match(/:::widget[\s\S]*?\n:::/)![0];
+const sample = `:::widget
+["title","Softmax 실험","두 점수가 같으면 확률은 각각 50%입니다."]
+["slider","a","A 점수",-5,5,0.1,1]
+["slider","b","B 점수",-5,5,0.1,1]
+["let","p",["softmax","$a","$b"]]
+["let","pa",["at","$p",0]]
+["bar","A","$pa","teal"]
+["bar","B",["at","$p",1],"blue"]
+["svg",72,"A의 확률에 따라 달라지는 선",["line",40,36,270,36,"teal",["+",1,["*",10,"$pa"]]],["label",20,40,"A"],["circle",280,36,9,"blue"]]
+["text","A와 B의 점수 차이 = ",["-","$a","$b"]]
+:::`;
 const render = (s: string, values?: ChatMessage["visuals"], live = false) =>
   renderToStaticMarkup(
     <ChatMarkdown visuals streaming={live} store={{ values, save: () => {} }}>
@@ -12,8 +21,7 @@ const render = (s: string, values?: ChatMessage["visuals"], live = false) =>
     </ChatMarkdown>,
   );
 
-test("model prompt example renders and survives a document restore", () => {
-  expect(chatPrompt("A", 1, 1, [], "question")).toContain(sample);
+test("legacy widget renders and survives a document restore", () => {
   const html = render(sample);
   expect(html).toContain("50.00%");
   expect(html).toContain('stroke-width="6"');

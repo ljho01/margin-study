@@ -1,3 +1,5 @@
+import DilCard from "./DilCard";
+import { dilExtension } from "@/lib/dil/parse";
 import LiveCard from "./LiveCard";
 import { VisualContext, type VisualStore } from "./visual-state";
 import StudyVisual from "./StudyVisual";
@@ -86,10 +88,14 @@ const math: MarkdownExtension = {
 };
 
 const components = {
+  "tm-dil": DilCard,
   "tm-visual": StudyVisual,
   "tm-live-card": LiveCard,
   "tm-math": (props: { "data-tex": string }) => (
-    <span dangerouslySetInnerHTML={{ __html: tex(props["data-tex"], false) }} />
+    <span
+      className="inline-block max-w-full overflow-x-auto align-middle"
+      dangerouslySetInnerHTML={{ __html: tex(props["data-tex"], false) }}
+    />
   ),
   "tm-math-block": (props: { "data-tex": string }) => (
     <div
@@ -119,9 +125,9 @@ const components = {
       {...props}
     />
   ),
-  pre: (props) => (
+  pre: ({ className, ...props }) => (
     <pre
-      className="overflow-auto rounded-md bg-muted p-4 text-sm break-normal [scrollbar-width:thin]"
+      className={`max-w-full overflow-auto rounded-md bg-muted p-4 text-sm break-normal [scrollbar-width:thin] ${className ?? ""}`}
       {...props}
     />
   ),
@@ -146,9 +152,14 @@ const components = {
   img: () => null,
 } satisfies MarkdownComponents;
 
-const STATIC = [math, visualExtension(false)];
+const STATIC = [math, dilExtension(false), visualExtension(false)];
 const PLAIN = [math];
-const STREAMING = [math, visualExtension(true), streamingMarkdownExtension()];
+const STREAMING = [
+  math,
+  dilExtension(true),
+  visualExtension(true),
+  streamingMarkdownExtension(),
+];
 
 export default function ChatMarkdown({
   children,
@@ -161,6 +172,14 @@ export default function ChatMarkdown({
   visuals?: boolean;
   store?: VisualStore;
 }) {
+  // Some providers fence generated markup even when asked for inline cards.
+  // Leave ordinary code samples and all user messages untouched.
+  const source = visuals
+    ? children.replace(
+        /^```dil[ \t]*\r?\n([\s\S]*?)(?:^```[ \t]*$|(?![\s\S]))/gm,
+        "$1",
+      )
+    : children;
   return (
     // Korean wraps between words; only a token longer than the line breaks.
     <div className="min-w-0 space-y-3 break-words break-keep text-sm leading-7">
@@ -169,7 +188,7 @@ export default function ChatMarkdown({
           components={components}
           extensions={!visuals ? PLAIN : streaming ? STREAMING : STATIC}
         >
-          {normalizeMath(children)}
+          {normalizeMath(source)}
         </Markdown>
       </VisualContext.Provider>
     </div>
