@@ -110,7 +110,7 @@ import { MAX_ZOOM, MIN_ZOOM, usePinchZoom } from "@/hooks/use-pinch-zoom";
 import { COLORS, TOOL_ITEMS, isInkTool, type InkTool } from "@/lib/viewer";
 import type { Tool } from "@/lib/types";
 import * as ai from "@/lib/ai";
-import { restartApp, startAutoUpdate } from "@/lib/updater";
+import { startAutoUpdate } from "@/lib/updater";
 import { toast } from "sonner";
 
 const KEYS = {
@@ -273,23 +273,7 @@ export default function App() {
     document.title = doc ? (doc.dirty ? "● " : "") + doc.name : "여백";
   }, [doc?.name, doc?.dirty]);
 
-  // A new release installs in the background; the restart stays the user's call.
-  useEffect(
-    () =>
-      startAutoUpdate((version) =>
-        toast(`새 버전 ${version}이 설치됐어요`, {
-          description: "다시 시작하면 적용돼요.",
-          duration: Infinity,
-          action: {
-            label: "다시 시작",
-            onClick: () => void restartApp().catch((error) => {
-              toast.error("다시 시작하지 못했어요", { description: String(error) });
-            }),
-          },
-        }),
-      ),
-    [],
-  );
+  useEffect(startAutoUpdate, []);
 
   const openSingle = () => {
     s.setActivePath(null);

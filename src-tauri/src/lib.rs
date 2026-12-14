@@ -751,7 +751,7 @@ pub fn run() {
             // decide: close the chat tab, or minimize.
             #[cfg(target_os = "macos")]
             {
-                use tauri::menu::{Menu, MenuItem, MenuItemKind};
+                use tauri::menu::{Menu, MenuItem, MenuItemKind, Submenu};
                 let menu = Menu::default(_app.handle())?;
                 let close = MenuItem::with_id(_app, "close", "Close", true, Some("CmdOrCtrl+W"))?;
                 let mut placed = false;
@@ -778,6 +778,15 @@ pub fn run() {
                         menu.remove(&submenu)?;
                     }
                 }
+                let check_updates = MenuItem::with_id(
+                    _app,
+                    "check-for-updates",
+                    "업데이트 확인…",
+                    !cfg!(debug_assertions),
+                    None::<&str>,
+                )?;
+                let updates = Submenu::with_items(_app, "업데이트", true, &[&check_updates])?;
+                menu.insert(&updates, 1)?;
                 _app.set_menu(menu)?;
             }
             #[cfg(target_os = "macos")]
@@ -789,6 +798,13 @@ pub fn run() {
         .on_menu_event(|app, event| {
             if event.id() == "close" {
                 let _ = app.emit_to("main", "close-shortcut", ());
+            }
+            if event.id() == "check-for-updates" {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.unminimize();
+                    let _ = window.set_focus();
+                    let _ = app.emit_to("main", "check-for-updates", ());
+                }
             }
         })
         .on_window_event(|window, event| {

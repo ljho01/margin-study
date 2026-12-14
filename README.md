@@ -76,7 +76,7 @@ PDF 표시는 PDF.js/react-pdf, PDF 내보내기는 pdf-lib/fontkit, 한국어 �
 
 `main`에 푸시하면 GitHub Actions(`.github/workflows/release.yml`)가 Apple silicon(arm64)용 앱을 빌드하고 Developer ID로 서명한 뒤 Apple 공증을 거쳐 GitHub Release로 배포합니다. 버전은 KST 기준 날짜와 시각입니다(`YYYY.MDD.HMM`, 예: 2026년 10월 17일 17시 05분 → `2026.1017.1705`).
 
-설치된 앱은 실행할 때와 6시간마다 `releases/latest/download/latest.json`을 확인해 새 버전을 백그라운드에서 설치하고, **다시 시작** 알림을 띄웁니다. 업데이트 파일은 Tauri updater 키로 서명되며 앱에 들어 있는 공개키로 검증합니다.
+설치된 앱은 실행할 때와 3시간마다 `releases/latest/download/latest.json`을 확인합니다. macOS 메뉴 막대에서 **업데이트 → 업데이트 확인…**을 선택하면 바로 확인할 수 있습니다. 새 버전은 백그라운드에서 설치되며, 설치가 끝나면 **다시 시작** 알림이 표시됩니다. 업데이트 파일은 Tauri updater 키로 서명되며 앱에 들어 있는 공개키로 검증합니다.
 
 워크플로에 필요한 저장소 Secrets:
 
