@@ -74,6 +74,7 @@ export type Model = {
   displayName: string;
   isDefault: boolean;
   inputModalities?: string[];
+  serviceTiers?: { id: string }[];
   provider?: "chatgpt" | "claude";
 };
 export type Account = {

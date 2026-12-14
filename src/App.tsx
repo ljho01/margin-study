@@ -80,6 +80,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -1236,22 +1237,35 @@ export default function App() {
                   {s.modelList.length > 0 && (
                     <div className="space-y-2">
                       <Label htmlFor="model">모델</Label>
-                      <Select
-                        value={s.model}
-                        onValueChange={s.setModel}
-                        disabled={busy}
-                      >
-                        <SelectTrigger id="model" className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {s.modelList.map((model) => (
-                            <SelectItem key={model.id} value={model.model}>
-                              {model.displayName}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={s.model}
+                          onValueChange={s.setModel}
+                          disabled={busy}
+                        >
+                          <SelectTrigger id="model" className="min-w-0 flex-1">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {s.modelList.map((model) => (
+                              <SelectItem key={model.id} value={model.model}>
+                                {model.displayName}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {s.supportsFastMode && (
+                          <Toggle
+                            variant="outline"
+                            className="h-8 shrink-0 px-3 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                            pressed={s.fastMode}
+                            onPressedChange={s.setFastMode}
+                            disabled={busy}
+                          >
+                            Fast 모드
+                          </Toggle>
+                        )}
+                      </div>
                     </div>
                   )}
                 </>

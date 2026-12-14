@@ -437,6 +437,8 @@ struct AskRequest {
     model: String,
     schema: Option<Value>,
     #[serde(default)]
+    fast_mode: bool,
+    #[serde(default)]
     tools: bool,
 }
 
@@ -505,7 +507,12 @@ async fn ask_ai(
     let turn = runtime
         .rpc(
             "turn/start",
-            json!({"threadId":thread_id,"input":input,"outputSchema":request.schema}),
+            json!({
+                "threadId": thread_id,
+                "input": input,
+                "outputSchema": request.schema,
+                "serviceTierForTurn": if request.fast_mode { "priority" } else { "default" },
+            }),
         )
         .await?;
     let turn_id = turn["turn"]["id"]

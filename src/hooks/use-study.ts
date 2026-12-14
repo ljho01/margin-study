@@ -109,6 +109,15 @@ export function useStudy() {
   const [model, setModel] = useState(
     () => localStorage.getItem("margin-model") ?? "",
   );
+  const [fastMode, setFastMode] = useState(
+    () => localStorage.getItem("margin-fast-mode") === "true",
+  );
+  const supportsFastMode = modelList.some(
+    (entry) =>
+      entry.model === model &&
+      entry.provider === "chatgpt" &&
+      entry.serviceTiers?.some((tier) => tier.id === "priority"),
+  );
   const accountForModel = model.startsWith("claude-") ? claudeAccount : account;
   const authAttempt = useRef<{ provider: ai.Provider; id: string } | null>(
     null,
@@ -306,6 +315,9 @@ export function useStudy() {
   useEffect(() => {
     localStorage.setItem("margin-model", model);
   }, [model]);
+  useEffect(() => {
+    localStorage.setItem("margin-fast-mode", String(fastMode));
+  }, [fastMode]);
   useEffect(() => {
     localStorage.setItem("margin-translate", String(translate));
   }, [translate]);
@@ -851,6 +863,7 @@ export function useStudy() {
             withTranslation,
           ),
           model,
+          fastMode: supportsFastMode && fastMode,
           schema: ai.analysisSchema,
         });
         const result = JSON.parse(
@@ -1012,6 +1025,7 @@ export function useStudy() {
       const answer = await ai.askAI({
         id: call,
         model,
+        fastMode: supportsFastMode && fastMode,
         prompt: ai.chatPrompt(
           snapshot.name,
           current,
@@ -1500,6 +1514,9 @@ export function useStudy() {
     modelList,
     model,
     setModel,
+    supportsFastMode,
+    fastMode,
+    setFastMode,
     authBusy,
     authError,
     cancelAuth,

@@ -93,6 +93,7 @@ export async function askAI({
   prompt,
   image,
   model,
+  fastMode,
   schema,
   onDelta,
   onTool,
@@ -101,6 +102,7 @@ export async function askAI({
   prompt: string;
   image?: string;
   model: string;
+  fastMode: boolean;
   schema?: object;
   onDelta?: (text: string) => void;
   /** Enables the PDF tools; the handler answers each call. */
@@ -159,6 +161,7 @@ export async function askAI({
         prompt,
         image: image ?? null,
         model,
+        fastMode,
         schema: schema ?? null,
         tools: !!onTool,
       },
